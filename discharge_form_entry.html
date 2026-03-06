@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discharge Summary — Doctor Entry</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:#F0F4F8;color:#1E293B;min-height:100vh;}
+
+header{background:#1B3A6B;padding:14px 16px;display:flex;align-items:center;gap:10px;}
+.logo{width:36px;height:36px;background:#06B6D4;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;}
+.htext b{display:block;font-size:15px;color:#fff;}
+.htext span{font-size:11px;color:#7DD3FC;}
+
+.page{padding:14px;max-width:640px;margin:0 auto;padding-bottom:120px;}
+
+.pat-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.pat-card h3{font-size:11px;font-weight:700;color:#0E7490;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:400px){.grid3{grid-template-columns:1fr 1fr;}.grid2{grid-template-columns:1fr;}}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.4px;}
+.fg input{border:1.5px solid #CBD5E1;border-radius:8px;padding:9px 10px;font-size:16px;color:#1E293B;background:#fff;font-family:inherit;width:100%;-webkit-appearance:none;}
+.fg input:focus{outline:none;border-color:#0E7490;}
+
+.section{background:#fff;border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.sec-head{background:#1B3A6B;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.sec-head span{font-size:13px;font-weight:700;}
+.sec-num{font-size:10px;font-weight:500;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:10px;font-family:monospace;white-space:nowrap;}
+.sec-body{padding:12px 14px;}
+.sec-body textarea{
+  width:100%;border:1.5px solid #CBD5E1;border-radius:8px;
+  padding:10px 12px;font-size:16px;color:#1E293B;
+  background:#fff;font-family:inherit;
+  line-height:1.7;display:block;min-height:80px;
+  -webkit-appearance:none;resize:vertical;
+}
+.sec-body textarea:focus{outline:none;border-color:#0E7490;}
+
+/* ADVICE MEDICINES */
+.adv-head{background:#0E7490;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.adv-head span{font-size:13px;font-weight:700;}
+.med-item{border:1.5px solid #E2E8F0;border-radius:10px;padding:12px;margin-bottom:10px;background:#FAFAFA;position:relative;}
+.med-item-num{font-size:11px;font-weight:700;color:#0E7490;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px;}
+.med-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.med-grid input{border:1.5px solid #CBD5E1;border-radius:7px;padding:9px 10px;font-size:16px;color:#1E293B;background:#fff;font-family:inherit;width:100%;-webkit-appearance:none;}
+.med-grid input:focus{outline:none;border-color:#0E7490;}
+.med-grid .full{grid-column:1/-1;}
+.med-del-btn{position:absolute;top:10px;right:10px;background:#FEF2F2;border:1px solid #FECACA;color:#EF4444;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* ADD MEDICINE BUTTON */
+.add-med-btn{display:block;width:100%;background:none;border:2px dashed #CBD5E1;border-radius:10px;padding:13px;font-size:15px;font-weight:600;color:#64748B;cursor:pointer;font-family:inherit;margin-top:4px;-webkit-appearance:none;}
+
+/* BOTTOM BAR */
+.actions{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E2E8F0;padding:12px 14px;box-shadow:0 -4px 12px rgba(0,0,0,.1);z-index:100;}
+.act-row{display:flex;gap:10px;}
+.btn-copy{flex:1;background:#1B3A6B;color:#fff;border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;-webkit-appearance:none;}
+.btn-wa{flex:1;background:#25D366;color:#fff;border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;-webkit-appearance:none;}
+.btn-clear{flex:0 0 52px;background:#fff;color:#EF4444;border:2px solid #EF4444;border-radius:12px;padding:15px 0;font-size:20px;cursor:pointer;font-family:inherit;-webkit-appearance:none;}
+
+/* COPY OVERLAY — shown after copy, user long-presses to copy on iPhone */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:flex-end;justify-content:center;}
+.overlay.show{display:flex;}
+.overlay-box{background:#fff;border-radius:18px 18px 0 0;padding:20px 16px;width:100%;max-width:640px;max-height:70vh;display:flex;flex-direction:column;gap:12px;}
+.overlay-title{font-size:15px;font-weight:700;color:#1B3A6B;}
+.overlay-sub{font-size:12px;color:#64748B;line-height:1.5;}
+.overlay-ta{flex:1;border:1.5px solid #CBD5E1;border-radius:10px;padding:12px;font-family:monospace;font-size:13px;line-height:1.7;color:#1E293B;background:#F8FAFF;overflow-y:auto;min-height:160px;max-height:40vh;white-space:pre-wrap;-webkit-user-select:text;user-select:text;}
+.overlay-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ov-wa{background:#25D366;color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;-webkit-appearance:none;}
+.ov-close{background:#F1F5F9;color:#64748B;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;-webkit-appearance:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">M</div>
+  <div class="htext">
+    <b>Mother Hospital</b>
+    <span>Discharge Summary — Doctor Entry</span>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- PATIENT -->
+  <div class="pat-card">
+    <h3>Patient Details</h3>
+    <div class="grid3" style="margin-bottom:10px;">
+      <div class="fg"><label>Patient No.</label><input id="p_no" type="text" placeholder="IP No."></div>
+      <div class="fg"><label>DOA</label><input id="p_doa" type="date"></div>
+      <div class="fg"><label>DOD</label><input id="p_dod" type="date"></div>
+    </div>
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="fg"><label>Patient Name</label><input id="p_name" type="text" placeholder="Full name"></div>
+      <div class="fg"><label>Age / Gender</label><input id="p_age" type="text" placeholder="45Y / F"></div>
+    </div>
+    <div class="grid3">
+      <div class="fg"><label>Consultant</label><input id="p_doc" type="text" placeholder="Dr. Name"></div>
+      <div class="fg"><label>Department</label><input id="p_dept" type="text" placeholder="Dept"></div>
+      <div class="fg"><label>Bed No.</label><input id="p_bed" type="text" placeholder="Bed"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>🩺 Final Diagnosis</span><span class="sec-num">EMR 1</span></div>
+    <div class="sec-body"><textarea id="s1" placeholder="Enter diagnosis..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>📋 Reason for Admission / Presenting Complaints</span><span class="sec-num">EMR 2</span></div>
+    <div class="sec-body"><textarea id="s2" placeholder="Presenting complaints..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>📂 Past Medical / Surgical History</span><span class="sec-num">EMR 3</span></div>
+    <div class="sec-body"><textarea id="s3" placeholder="Past history..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>💊 Previous Medications</span><span class="sec-num">EMR 4</span></div>
+    <div class="sec-body"><textarea id="s4" placeholder="Medications before admission..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>🏥 Course in the Hospital</span><span class="sec-num">EMR 5</span></div>
+    <div class="sec-body"><textarea id="s5" placeholder="Clinical course, management, response..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>🔬 Investigations</span><span class="sec-num">EMR 6</span></div>
+    <div class="sec-body"><textarea id="s6" placeholder="Lab results, imaging, reports..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>🔧 Any Procedure Performed</span><span class="sec-num">EMR 7</span></div>
+    <div class="sec-body"><textarea id="s7" placeholder="Surgeries, procedures..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>💉 Treatment / Medication Administrated</span><span class="sec-num">EMR 8</span></div>
+    <div class="sec-body">
+      <textarea id="s8" placeholder="e.g.&#10;IV Augmentin 1.2g BD x 5 days&#10;T. Paracetamol 500mg TID x 3 days&#10;Inj. Pantop 40mg OD x 5 days" style="min-height:110px;"></textarea>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>🚨 When to Obtain Urgent Care</span><span class="sec-num">EMR 9</span></div>
+    <div class="sec-body"><textarea id="s9" placeholder="Warning signs, red flags..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span>📞 How to Obtain Urgent Care</span><span class="sec-num">EMR 10</span></div>
+    <div class="sec-body"><textarea id="s10" placeholder="Contact numbers, emergency instructions..."></textarea></div>
+  </div>
+
+  <!-- ADVICE ON DISCHARGE -->
+  <div class="section">
+    <div class="adv-head"><span>📋 Advice on Discharge</span><span class="sec-num">DISCHARGE</span></div>
+    <div class="sec-body" id="medSection" style="padding-top:8px;">
+      <div id="medList"></div>
+      <button class="add-med-btn" onclick="addMed()">＋ Add Medicine</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM ACTIONS -->
+<div class="actions">
+  <div class="act-row">
+    <button class="btn-copy" onclick="showOverlay()">📋 Copy / Send</button>
+    <button class="btn-clear" onclick="clearAll()">🗑</button>
+  </div>
+</div>
+
+<!-- OVERLAY — shows text, user copies and opens WhatsApp -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="overlay-box" onclick="event.stopPropagation()">
+    <div class="overlay-title">📄 Summary Ready</div>
+    <div class="overlay-sub" id="overlayInstr">Long-press the text below → Select All → Copy. Then tap WhatsApp to send to typist.</div>
+    <div class="overlay-ta" id="overlayText"></div>
+    <div class="overlay-btns">
+      <a class="ov-wa" id="waLink" href="#" onclick="openWA(event)">📱 Open WhatsApp</a>
+      <button class="ov-close" onclick="closeOverlay()">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var medCount = 0;
+
+function addMed(){
+  medCount++;
+  var n = medCount;
+  var list = document.getElementById('medList');
+  var d = document.createElement('div');
+  d.className = 'med-item';
+  d.id = 'meditem_' + n;
+  d.innerHTML =
+    '<div class="med-item-num">Medicine ' + n + '</div>'
+    + '<button class="med-del-btn" onclick="delMed('+n+')">Remove</button>'
+    + '<div class="med-grid">'
+    +   '<input class="full" id="mn_'+n+'" type="text" placeholder="Medicine name (e.g. T. Augmentin 625mg)">'
+    +   '<input id="mf_'+n+'" type="text" placeholder="Frequency (e.g. BD)">'
+    +   '<input id="md_'+n+'" type="text" placeholder="Duration (e.g. 5 days)">'
+    +   '<input id="mr_'+n+'" type="text" placeholder="Route (e.g. Oral)">'
+    +   '<input id="mi_'+n+'" type="text" placeholder="Instructions (e.g. after food)">'
+    + '</div>';
+  list.appendChild(d);
+  // Scroll to new medicine
+  setTimeout(function(){ d.scrollIntoView({behavior:'smooth', block:'center'}); }, 100);
+}
+
+function delMed(n){
+  var el = document.getElementById('meditem_' + n);
+  if(el) el.remove();
+}
+
+function v(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function buildText(){
+  var doa = v('p_doa'), dod = v('p_dod');
+  if(doa) try{ doa = new Date(doa).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){}
+  if(dod) try{ dod = new Date(dod).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){}
+
+  var t = '';
+  t += '=== DISCHARGE SUMMARY ===\n';
+  t += 'Mother Hospital, Thrissur\n';
+  t += '-'.repeat(26) + '\n';
+  t += 'Patient No : ' + (v('p_no')||'-') + '\n';
+  t += 'Name       : ' + (v('p_name')||'-') + '\n';
+  t += 'Age/Gender : ' + (v('p_age')||'-') + '\n';
+  t += 'DOA        : ' + (doa||'-') + '\n';
+  t += 'DOD        : ' + (dod||'-') + '\n';
+  t += 'Consultant : ' + (v('p_doc')||'-') + '\n';
+  t += 'Department : ' + (v('p_dept')||'-') + '\n';
+  t += 'Bed No     : ' + (v('p_bed')||'-') + '\n';
+  t += '-'.repeat(26) + '\n\n';
+
+  var secs = [
+    ['FINAL DIAGNOSIS','s1'],
+    ['REASON FOR ADMISSION / PRESENTING COMPLAINTS','s2'],
+    ['PAST MEDICAL / SURGICAL HISTORY','s3'],
+    ['PREVIOUS MEDICATIONS','s4'],
+    ['COURSE IN THE HOSPITAL','s5'],
+    ['INVESTIGATIONS','s6'],
+    ['ANY PROCEDURE PERFORMED','s7'],
+    ['TREATMENT / MEDICATION ADMINISTRATED','s8'],
+    ['WHEN TO OBTAIN URGENT CARE','s9'],
+    ['HOW TO OBTAIN URGENT CARE','s10'],
+  ];
+  secs.forEach(function(s){
+    t += s[0] + ':\n' + (v(s[1])||'(not filled)') + '\n\n';
+  });
+
+  t += 'ADVICE ON DISCHARGE:\n';
+  var anyMed = false;
+  for(var i = 1; i <= medCount; i++){
+    var mn = v('mn_'+i);
+    if(!mn) continue;
+    anyMed = true;
+    var line = mn;
+    var mf=v('mf_'+i), md=v('md_'+i), mr=v('mr_'+i), mi=v('mi_'+i);
+    if(mf) line += ' — ' + mf;
+    if(md) line += ' x ' + md;
+    if(mr) line += ' (' + mr + ')';
+    if(mi) line += ' [' + mi + ']';
+    t += line + '\n';
+  }
+  if(!anyMed) t += '(not filled)\n';
+
+  t += '\n' + '-'.repeat(26) + '\n';
+  t += 'For typist: please review and format.';
+  return t.trim();
+}
+
+var currentText = '';
+
+function showOverlay(){
+  currentText = buildText();
+  document.getElementById('overlayText').textContent = currentText;
+  document.getElementById('overlay').classList.add('show');
+  // Update WA link
+  document.getElementById('waLink').href = 'whatsapp://send?text=' + encodeURIComponent(currentText);
+}
+
+function closeOverlay(){
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function handleOverlayClick(e){
+  if(e.target === document.getElementById('overlay')) closeOverlay();
+}
+
+function openWA(e){
+  e.preventDefault();
+  // Try whatsapp:// deep link first (works on iPhone)
+  var waUrl = 'whatsapp://send?text=' + encodeURIComponent(currentText);
+  window.location.href = waUrl;
+  // Fallback to web after 1.5s if app not installed
+  setTimeout(function(){
+    window.open('https://web.whatsapp.com/', '_blank');
+  }, 1500);
+}
+
+function clearAll(){
+  if(!confirm('Clear all fields?')) return;
+  document.querySelectorAll('input, textarea').forEach(function(el){ el.value = ''; });
+  document.getElementById('medList').innerHTML = '';
+  medCount = 0;
+}
+</script>
+</body>
+</html>
